@@ -4,12 +4,13 @@ render_preview.py — Closed-Loop Visual QA Renderer for Minecraft Block & Item 
 
 Renders a symmetrical, pixel-aligned inspection board containing:
 - Uniform 192x192 cards for block faces (exact integer nearest-neighbor scaling)
-- Uniform 192x192 3x3 seamless tiling wall test (exact integer scaling, zero mixels)
-- Uniform 192x192 unclipped isometric 3D Minecraft block render (100% / 88% / 70% face shading)
+- 192x192 3x3 seamless tiling wall test (automatic for single-texture '--block', optional via '--show-tiling')
+- Uniform 192x192 true 30-degree regular-hexagon isometric 3D Minecraft block (equal X/Y/Z axis lengths!)
 - Horizontally centered, pixel-accurate beveled Minecraft inventory slots (main + 64x64 + 32x32)
 """
 
 import argparse
+import math
 import os
 from PIL import Image, ImageDraw
 
@@ -18,57 +19,62 @@ def render_iso_cube(
     top_img: Image.Image,
     left_img: Image.Image,
     right_img: Image.Image,
-    half_width: int = 80,
+    radius: int = 84,
 ) -> Image.Image:
     """
-    Renders a gap-free, unclipped 2:1 isometric cube of exact size (2*half_width, 2*half_width)
-    via inverse texel mapping. Default half_width=80 produces a 160x160 cube (exact 5x multiple of 16).
+    Renders a true 30-degree orthographic isometric Minecraft cube (regular hexagon silhouette)
+    where X, Y, and Z projected edges all have equal length = `radius` (zero vertical squash!).
+    For radius=84: output is 146x168 px, fitting cleanly inside a 192x192 card.
     """
     s = top_img.width
-    L = half_width
-    out = Image.new("RGBA", (2 * L, 2 * L), (0, 0, 0, 0))
+    R = float(radius)
+    W = int(round(R * math.sqrt(3.0) / 2.0))
+    out_w = 2 * W
+    out_h = int(round(2 * R))
+    out = Image.new("RGBA", (out_w, out_h), (0, 0, 0, 0))
     px_out = out.load()
 
     p_top = top_img.convert("RGBA").load()
     p_left = left_img.convert("RGBA").load()
     p_right = right_img.convert("RGBA").load()
 
-    ax = L
-    ay = 0
+    for sy in range(out_h):
+        dy = float(sy)
+        for sx in range(out_w):
+            dx = float(sx - W)
 
-    for sy in range(2 * L):
-        dy = sy - ay
-        for sx in range(2 * L):
-            dx = sx - ax
-
-            # 1. Top diamond: u = dy + dx/2, v = dy - dx/2
-            u_top = dy + dx * 0.5
-            v_top = dy - dx * 0.5
-            if 0.0 <= u_top < L and 0.0 <= v_top < L:
-                tu = min(s - 1, int(u_top * s / L))
-                tv = min(s - 1, int(v_top * s / L))
+            # 1. Top diamond: u, v in [0, 1)
+            u_top = (dy / R) + 0.5 * (dx / W)
+            v_top = (dy / R) - 0.5 * (dx / W)
+            if 0.0 <= u_top < 1.0 and 0.0 <= v_top < 1.0:
+                tu = min(s - 1, int(u_top * s))
+                tv = min(s - 1, int(v_top * s))
                 r, g, b, a = p_top[tu, tv]
                 if a > 0:
                     px_out[sx, sy] = (r, g, b, a)
                 continue
 
-            # 2. Left (Front) face: -L <= dx < 0, 0 <= dy - (L + dx/2) < L
-            if -L <= dx < 0:
-                y_rel = dy - (L + dx * 0.5)
-                if 0.0 <= y_rel < L:
-                    tu = min(s - 1, int((dx + L) * s / L))
-                    ty = min(s - 1, int(y_rel * s / L))
+            # 2. Left (Front) face: -W <= dx < 0
+            if -W <= dx < 0:
+                dy_top = R * (1.0 + 0.5 * (dx / W))
+                y_norm = (dy - dy_top) / R
+                if 0.0 <= y_norm < 1.0:
+                    u_norm = (dx + W) / W
+                    tu = min(s - 1, int(u_norm * s))
+                    ty = min(s - 1, int(y_norm * s))
                     r, g, b, a = p_left[tu, ty]
                     if a > 0:
                         px_out[sx, sy] = (int(r * 0.88), int(g * 0.88), int(b * 0.88), a)
                     continue
 
-            # 3. Right (Side) face: 0 <= dx < L, 0 <= dy - (L - dx/2) < L
-            if 0 <= dx < L:
-                y_rel = dy - (L - dx * 0.5)
-                if 0.0 <= y_rel < L:
-                    tv = min(s - 1, int(dx * s / L))
-                    ty = min(s - 1, int(y_rel * s / L))
+            # 3. Right (Side) face: 0 <= dx < W
+            if 0 <= dx < W:
+                dy_top = R * (1.0 - 0.5 * (dx / W))
+                y_norm = (dy - dy_top) / R
+                if 0.0 <= y_norm < 1.0:
+                    v_norm = dx / W
+                    tv = min(s - 1, int(v_norm * s))
+                    ty = min(s - 1, int(y_norm * s))
                     r, g, b, a = p_right[tv, ty]
                     if a > 0:
                         px_out[sx, sy] = (int(r * 0.70), int(g * 0.70), int(b * 0.70), a)
@@ -83,12 +89,9 @@ def draw_mc_slot(canvas: Image.Image, x: int, y: int, slot_size: int) -> None:
     x0, y0 = x, y
     x1, y1 = x + slot_size - 1, y + slot_size - 1
 
-    # Base fill (#8B8B8B) — naturally leaves authentic neutral b x b corners at TR and BL
     d.rectangle([x0, y0, x1, y1], fill=(139, 139, 139, 255))
-    # Top & Left dark shadow (#373737)
     d.rectangle([x0, y0, x1 - b, y0 + b - 1], fill=(55, 55, 55, 255))
     d.rectangle([x0, y0, x0 + b - 1, y1 - b], fill=(55, 55, 55, 255))
-    # Bottom & Right bright highlight (#FFFFFF)
     d.rectangle([x0 + b, y1 - b + 1, x1, y1], fill=(255, 255, 255, 255))
     d.rectangle([x1 - b + 1, y0 + b, x1, y1], fill=(255, 255, 255, 255))
 
@@ -112,41 +115,56 @@ def make_3x3_grid(tile: Image.Image, card_size: int = 192) -> Image.Image:
     return grid.resize((card_size, card_size), Image.NEAREST)
 
 
+def fit_sprite_in_box(sprite: Image.Image, box_size: int) -> Image.Image:
+    """Fits an arbitrary-aspect sprite (such as a 146x168 3D cube or 16x16 item) cleanly inside box_size x box_size."""
+    sw, sh = sprite.size
+    if sw == sh:
+        interp = Image.NEAREST if sw <= 32 else Image.BILINEAR
+        return sprite.resize((box_size, box_size), interp)
+    scale = min(box_size / sw, box_size / sh)
+    nw, nh = max(1, int(round(sw * scale))), max(1, int(round(sh * scale)))
+    interp = Image.NEAREST if max(sw, sh) <= 32 else Image.BILINEAR
+    resized = sprite.resize((nw, nh), interp)
+    canvas = Image.new("RGBA", (box_size, box_size), (0, 0, 0, 0))
+    canvas.alpha_composite(resized, ((box_size - nw) // 2, (box_size - nh) // 2))
+    return canvas
+
+
 def render_slot_column(board: Image.Image, sprite: Image.Image, sx: int, sy: int, main_size: int = 192) -> None:
-    """Renders a 192x192 main inventory slot + centered, baseline-aligned 80x80 and 48x48 mini slots."""
+    """Renders a 192x192 main inventory slot + centered, baseline-aligned 76x76 and 44x44 mini slots."""
     draw_mc_slot(board, sx, sy, main_size)
     inner_main = 160
     pad_main = (main_size - inner_main) // 2
-    board.alpha_composite(sprite.resize((inner_main, inner_main), Image.NEAREST), (sx + pad_main, sy + pad_main))
+    board.alpha_composite(fit_sprite_in_box(sprite, inner_main), (sx + pad_main, sy + pad_main))
 
-    # Mini readability slots (4x = 64px inside 76px slot; 2x = 32px inside 44px slot)
     s4_slot, s4_img = 76, 64
     s2_slot, s2_img = 44, 32
     mini_gap = 16
     pair_w = s4_slot + mini_gap + s2_slot
     pair_x = sx + (main_size - pair_w) // 2
 
-    # Shared bottom baseline so both mini-slots sit level on the floor
     baseline_y = sy + main_size + 18 + s4_slot
     s4_y = baseline_y - s4_slot
     s2_y = baseline_y - s2_slot
 
     draw_mc_slot(board, pair_x, s4_y, s4_slot)
     p4 = (s4_slot - s4_img) // 2
-    board.alpha_composite(sprite.resize((s4_img, s4_img), Image.NEAREST), (pair_x + p4, s4_y + p4))
+    board.alpha_composite(fit_sprite_in_box(sprite, s4_img), (pair_x + p4, s4_y + p4))
 
     s2_x = pair_x + s4_slot + mini_gap
     draw_mc_slot(board, s2_x, s2_y, s2_slot)
     p2 = (s2_slot - s2_img) // 2
-    board.alpha_composite(sprite.resize((s2_img, s2_img), Image.NEAREST), (s2_x + p2, s2_y + p2))
+    board.alpha_composite(fit_sprite_in_box(sprite, s2_img), (s2_x + p2, s2_y + p2))
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Render visual QA showcase for Minecraft blocks and items.")
-    parser.add_argument("--block", help="Single cube_all block texture path.")
+    parser.add_argument("--block", help="Single cube_all block texture path (automatically shows 3x3 tiling).")
     parser.add_argument("--top", help="Top face texture path for multi-face blocks.")
     parser.add_argument("--front", help="Front face texture path for multi-face blocks.")
     parser.add_argument("--side", help="Side face texture path (defaults to --front if omitted).")
+    parser.add_argument("--show-tiling", action="store_true", help="Also include 3x3 tiling card for multi-face blocks.")
+    parser.add_argument("--include-block-slot", action="store_true", help="Include 3D block inside the bottom item slot row.")
     parser.add_argument("--items", nargs="*", default=[], help="Zero or more item PNG paths.")
     parser.add_argument("--out", required=True, help="Output PNG path for the QA showcase board.")
     args = parser.parse_args()
@@ -159,41 +177,41 @@ def main() -> None:
     MARGIN = 48
 
     top_cards: list[Image.Image] = []
-    iso_cube_for_slot: Image.Image | None = None
+    iso_cube_img: Image.Image | None = None
 
     if has_block:
         if args.block:
             b_img = Image.open(args.block).convert("RGBA")
             faces = [b_img]
             top_i, front_i, side_i = b_img, b_img, b_img
+            show_3x3 = True
             tiling_target = b_img
         else:
             top_i = Image.open(args.top).convert("RGBA")
             front_i = Image.open(args.front).convert("RGBA")
             side_i = Image.open(args.side).convert("RGBA") if args.side else front_i
             faces = [top_i, front_i, side_i]
+            show_3x3 = bool(args.show_tiling)
             tiling_target = front_i
 
         for f_im in faces:
             top_cards.append(f_im.resize((CARD, CARD), Image.NEAREST))
 
-        top_cards.append(make_3x3_grid(tiling_target, card_size=CARD))
+        if show_3x3:
+            top_cards.append(make_3x3_grid(tiling_target, card_size=CARD))
 
-        # 3D Isometric block inside a matching 192x192 dark showcase card
-        iso_160 = render_iso_cube(top_i, front_i, side_i, half_width=80)
+        # True 30-degree Isometric 3D Block (146x168) centered inside 192x192 dark card
+        iso_cube_img = render_iso_cube(top_i, front_i, side_i, radius=84)
         iso_card = Image.new("RGBA", (CARD, CARD), (24, 25, 30, 255))
-        iso_card.alpha_composite(iso_160, ((CARD - 160) // 2, (CARD - 160) // 2))
+        iso_card.alpha_composite(
+            iso_cube_img,
+            ((CARD - iso_cube_img.width) // 2, (CARD - iso_cube_img.height) // 2),
+        )
         top_cards.append(iso_card)
-        iso_cube_for_slot = iso_160
 
-    # Prepare bottom slot sprites: if both block and items exist, include the 3D block-in-slot first
-    # so the player sees how the block looks in the hotbar AND top/bottom columns align!
     slot_sprites: list[Image.Image] = []
-    if has_block and items and iso_cube_for_slot is not None:
-        # Pad 160x160 iso cube slightly to 176x176 so it sits with standard MC block-item slot margin
-        padded_iso = Image.new("RGBA", (176, 176), (0, 0, 0, 0))
-        padded_iso.alpha_composite(iso_cube_for_slot, (8, 8))
-        slot_sprites.append(padded_iso)
+    if args.include_block_slot and iso_cube_img is not None:
+        slot_sprites.append(iso_cube_img)
     slot_sprites.extend(items)
 
     top_w = len(top_cards) * CARD + max(0, len(top_cards) - 1) * GAP if top_cards else 0
