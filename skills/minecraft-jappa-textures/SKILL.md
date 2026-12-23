@@ -103,6 +103,24 @@ Nano Banana, SDXL) OR wants an AI-generated concept converted into a clean
    python scripts/quantize_ai_texture.py --input raw_item.png --output item.png --mode item --size 16 --colors 10
    ```
 
+### Mode C — Mod Container `256x256` GUI Atlas Forge (`scripts/gui_forge.py`)
+
+Use when the user asks for a custom Minecraft machine or container GUI texture
+(`176x166` window packed inside a `256x256` sprite sheet for Fabric / NeoForge
+`AbstractContainerScreen`):
+
+1. Author a JSON GUI spec declaring the Jappa theme (`industrial_steel`,
+   `deepslate_copper`, or `vanilla_stone`), machine `slots` (using exact Java
+   `Slot(x, y)` coordinates), `energy_bars`, `fluid_tanks`, `burn_indicators`,
+   `progress_arrows`, and `status_leds` (see [`examples/cryo_alloy_synthesizer_gui.json`](./examples/cryo_alloy_synthesizer_gui.json)).
+2. Compile the `256x256` atlas, active in-game mockup, QA showcase board, and
+   exact Java `Slot` + `blit` UV coordinate manifest via [`scripts/gui_forge.py`](./scripts/gui_forge.py):
+   ```bash
+   python scripts/gui_forge.py --spec machine_gui.json --out-dir ./output_gui
+   ```
+3. Visually inspect `<name>_qa_board.png` to verify zero slot overlaps and clean
+   widget packing in `x >= 176`.
+
 ---
 
 ## Mandatory Visual QA Loop
