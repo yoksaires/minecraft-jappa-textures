@@ -4,9 +4,51 @@
   <img src="assets/logo.svg" width="96" alt="Minecraft Jappa Textures Logo" />
 </p>
 
-An AI agent skill and multi-platform plugin that teaches coding and creative agents (**Antigravity**, **Claude Code**, **OpenAI Codex**, **Cursor**, and any **Agent Skills**-compatible harness) how to design, prompt, compile, lint, quantize, and visually QA authentic **modern vanilla Minecraft (`1.14+` Jappa style)** `16×16` and `32×32` block and item textures.
+An AI agent skill and multi-platform plugin that teaches coding and creative agents (**Antigravity**, **Claude Code**, **OpenAI Codex**, **Cursor**, and any **Agent Skills**-compatible harness) how to design, prompt, compile, lint, quantize, and visually QA authentic **modern vanilla Minecraft (`1.14+` Jappa style)** `16×16` / `32×32` block & item textures and `256×256` mod container GUIs.
 
-![Showcase rendered by render_preview.py](assets/showcase.png)
+---
+
+## Generated Showcase Gallery (Prompt → Output)
+
+Every asset below was generated from scratch by an AI agent equipped with this skill, verified by `pixel_forge.py` / `gui_forge.py`, and rendered with `render_preview.py`.
+
+### 1. Custom Workstation Block & Crafting Items (`16×16`)
+> **Prompt given to the agent:**
+> *"Create a custom Sewing & Embroidery Workstation block (top, front, and side faces matching vanilla Cartography Table / Loom style) and 4 crafting items: piece of fabric, thread spool, brass thimble, and steel sewing needle."*
+
+![Sewing & Embroidery Workstation + 4 Items](assets/showcase.png)
+
+*What the skill enforced:* `4px` overhanging tabletop slab with `1px` cast shadow at `y=4` across all sides, inner mitered wood bevel on top (no outer black cage border), `1px` hue-shifted colored outlines on items, and `1px`-thin unoutlined trailing thread tails.
+
+---
+
+### 2. Complete Custom Wood Family — "Green Wood" Set (12 Vanilla Assets, `16×16`)
+> **Prompt given to the agent:**
+> *"Generate a complete vanilla-style Green Wood set: log (bark + top rings), stripped log, planks, leaves, sapling, trapdoor, two-block door, door item icon, and sign item icon."*
+
+![Complete 12-Piece Green Wood Set](assets/showcase_green_wood.png)
+
+*What the skill enforced:* Dual harmonized HSV ramps (deep mossy-pine bark `#172624..#709769` + celadon-sage heartwood `#263B32..#AFD09A`), omnidirectional cavity AO on log cross-sections, canonical `4×4px` staggered plank sub-grid, multi-directional `2×2`/`3×2` leaf clusters with translucent sky cutouts, and seamless `16×32` two-block door stiles.
+
+---
+
+### 3. Tech Mod Machine Container GUI (`176×166` Window in `256×256` Sprite Atlas)
+> **Prompt given to the agent:**
+> *"Generate a tech mod machine container GUI (Cryo-Alloy Synthesizer) in deepslate & gold trim with an amethyst RF/FE energy bar, two input slots, battery slot, furnace flame indicator, glowing progress arrow, gold boss output slot, fluid canister slot, and dual coolant/slag fluid tanks."*
+
+![Tech Mod Machine Container GUI & 256x256 Atlas](assets/showcase_tech_gui.png)
+
+*What the skill enforced (`gui_forge.py`):* Exact `176×166` container bounds at `(0, 0)` with pixel-accurate vanilla player inventory coordinates (`(8, 84)` main `3×9` and `(8, 142)` hotbar `1×9`), non-dithered layered fluid fills with glass scale overlays packed automatically at `x >= 176`, plus an exported JSON manifest of Java `Slot` and `blit` UV coordinates for Fabric / NeoForge.
+
+---
+
+### 4. Custom `32×32` (`2×2` Blocks) In-Game Painting
+> **Prompt given to the agent:**
+> *"Generate a 32×32 (2×2 blocks) vanilla-style Minecraft painting of an emerald pine forest and mountains at sunset, with a 2px wooden frame."*
+
+![32x32 Minecraft Painting Standalone & On Green Planks Wall](assets/showcase_painting.png)
+
+*What the skill enforced:* `2px` mitered warm wood frame casting a `1px` interior rabbet shadow onto the `28×28` canvas, chunky `2–5px` landscape clusters, warm sunset rim-lighting on the pine canopy, and tight unified palette discipline (`<= 26` colors).
 
 ---
 
@@ -16,8 +58,6 @@ When asked for a *"Minecraft pixel art block texture"*, general-purpose LLMs and
 - **Mixing Item and Block rules:** Putting `1px` dark outlines around natural/tiling blocks (creating ugly grid cages on walls) or applying diagonal top-left cast shadows to rotatable top block faces.
 - **2D Indie Sprite habits instead of Jappa clusters:** Using chaotic `1px` salt-and-pepper noise, uniform checkerboard dithering, pillow shading, or parallel `1px` color banding instead of `2–6px` painterly pixel clusters.
 - **Muddy value ramps & mixels:** Shading with pure `#000000` / `#FFFFFF` instead of warm-to-cool hue shifting + midtone saturation arcs, or generating fake high-res grids full of inconsistent pixel sizes (*mixels*).
-
-This skill fixes all three problems with **codified Jappa visual rules**, **pre-calibrated hex color ramps**, **two execution pipelines** (deterministic Python pixel matrices + modular English AI image prompts with nearest-neighbor quantization), and a **mandatory closed-loop visual QA renderer** (`3×3` seamless tiling + isometric 3D block + real-scale `32×32` / `64×64` Minecraft inventory slots).
 
 ---
 
@@ -32,7 +72,10 @@ minecraft-jappa-textures/
 │   └── minecraft-jappa-textures.mdc    # Optional Cursor .mdc rule adapter
 ├── assets/
 │   ├── logo.svg                        # Plugin icon
-│   └── showcase.png                    # Example QA board output
+│   ├── showcase.png                    # Example 1: Workstation + 4 items
+│   ├── showcase_green_wood.png         # Example 2: 12-piece Green Wood family
+│   ├── showcase_tech_gui.png           # Example 3: 256x256 Tech Machine GUI atlas
+│   └── showcase_painting.png           # Example 4: 32x32 in-game painting
 └── skills/
     └── minecraft-jappa-textures/
         ├── SKILL.md                    # Core progressive-disclosure skill instructions
@@ -43,7 +86,7 @@ minecraft-jappa-textures/
         ├── scripts/
         │   ├── pixel_forge.py          # Compiles JSON token matrices -> 16x16/32x32 PNGs + Jappa style linter
         │   ├── quantize_ai_texture.py  # Snaps high-res AI concepts -> true 16x16/32x32 RGBA PNGs + seam check
-        │   ├── render_preview.py       # Renders 3x3 tiling wall, isometric 3D block & beveled MC inventory slots
+        │   ├── render_preview.py       # Renders true 30° 3D isometric blocks, 3x3 walls & beveled MC inventory slots
         │   └── gui_forge.py            # Declarative 256x256 mod container GUI atlas, mockup & Java UV generator
         └── examples/
             ├── sewing_station_spec.json
@@ -56,8 +99,6 @@ minecraft-jappa-textures/
 ---
 
 ## Installation (Cross-Agent)
-
-Replace `yoksaires/minecraft-jappa-textures` below once pushed to GitHub.
 
 ### 1. Universal CLI (`npx skills` — Antigravity, Claude Code, Codex, Cursor)
 ```bash
@@ -97,7 +138,7 @@ python skills/minecraft-jappa-textures/scripts/pixel_forge.py \
   --spec skills/minecraft-jappa-textures/examples/sewing_station_spec.json \
   --out-dir ./demo_out
 
-# 2. Render the 3D isometric cube, 3x3 tiling test, and multi-scale Minecraft inventory slots:
+# 2. Render the 4x2 QA board (3 faces + true 30° 3D isometric cube + multi-scale inventory slots):
 python skills/minecraft-jappa-textures/scripts/render_preview.py \
   --top ./demo_out/block/sewing_table_top.png \
   --front ./demo_out/block/sewing_table_front.png \
