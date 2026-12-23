@@ -1,0 +1,39 @@
+{
+  "name": "cryo_alloy_synthesizer",
+  "theme": "deepslate_copper",
+  "trim": "gold",
+  "split_y": 78,
+  "rivets": true,
+  "header_plate": { "x": 44, "y": 4, "w": 88, "h": 9 },
+  "chambers": [
+    { "x": 28, "y": 16, "w": 106, "h": 55 }
+  ],
+  "conduits": [
+    { "x0": 24, "y0": 41, "x1": 27, "y1": 44 },
+    { "x0": 112, "y0": 41, "x1": 115, "y1": 43 }
+  ],
+  "slots": [
+    { "id": "primary_ore", "x": 33, "y": 21, "kind": "tech", "ghost": "cube" },
+    { "id": "flux_catalyst", "x": 53, "y": 21, "kind": "tech", "ghost": "crystal" },
+    { "id": "battery_input", "x": 33, "y": 49, "kind": "tech", "ghost": "bolt" },
+    { "id": "alloy_output", "x": 91, "y": 35, "kind": "boss_gold", "ghost": "ingot" },
+    { "id": "fluid_canister", "x": 116, "y": 35, "kind": "tech", "ghost": "droplet" }
+  ],
+  "energy_bars": [
+    { "id": "fe_cell", "x": 11, "y": 18, "width": 12, "height": 50, "palette": "amethyst_purple", "preview_fill": 0.86 }
+  ],
+  "burn_indicators": [
+    { "id": "arc_heater", "x": 54, "y": 50, "style": "flame", "preview_fill": 0.78 }
+  ],
+  "progress_arrows": [
+    { "id": "smelt_progress", "x": 59, "y": 35, "palette": "redstone_flux", "preview_fill": 0.75 }
+  ],
+  "fluid_tanks": [
+    { "id": "cryo_coolant", "x": 138, "y": 18, "width": 12, "height": 50, "fluid": "coolant", "preview_fill": 0.74 },
+    { "id": "molten_slag", "x": 154, "y": 18, "width": 12, "height": 50, "fluid": "lava", "preview_fill": 0.46 }
+  ],
+  "status_leds": [
+    { "id": "ready_led", "x": 37, "y": 7, "color": "amber" }
+  ],
+  "player_inventory": true
+}
