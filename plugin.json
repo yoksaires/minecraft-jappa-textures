@@ -1,0 +1,18 @@
+{
+  "name": "minecraft-jappa-textures",
+  "displayName": "Minecraft Jappa Textures",
+  "version": "1.0.0",
+  "author": {
+    "name": "yoksaires",
+    "url": "https://github.com/yoksaires"
+  },
+  "homepage": "https://github.com/yoksaires/minecraft-jappa-textures",
+  "repository": "https://github.com/yoksaires/minecraft-jappa-textures",
+  "description": "Generate authentic modern vanilla Minecraft (1.14+ Jappa style) 16x16 and 32x32 block and item textures using hue-shifted pixel-art rules, deterministic Python pixel matrices, AI prompt templates, quantization tools, and 3D/3x3 QA previews.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Create a vanilla Jappa-style 16x16 custom ore block texture and raw mineral item icon",
+    "Design top, front, and side 16x16 textures for a custom Minecraft workstation block with a 3D preview",
+    "Generate AI prompts for a set of custom Minecraft dungeon bricks in post-1.14 Jappa style"
+  ]
+}
