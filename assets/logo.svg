@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" shape-rendering="crispEdges">
+  <!-- 10% breathing margin baked in (content within 14..114) for clean Antigravity card rendering -->
+  <!-- Isometric Pixel Cube in Hue-Shifted Jappa Palette -->
+  <!-- Top Diamond Face (Warm Gold/Wood & Linen Palette Swatches) -->
+  <polygon points="64,16 108,38 64,60 20,38" fill="#E3D2BE" shape-rendering="geometricPrecision"/>
+  <polygon points="64,20 100,38 64,56 28,38" fill="#F4E9D8" shape-rendering="geometricPrecision"/>
+  <!-- Pixel Color Ramp Swatches on Top -->
+  <polygon points="64,26 80,34 64,42 48,34" fill="#E66353" shape-rendering="geometricPrecision"/>
+  <polygon points="80,34 94,41 78,49 64,42" fill="#DFAF5E" shape-rendering="geometricPrecision"/>
+  <polygon points="48,34 64,42 50,49 34,41" fill="#56A8A2" shape-rendering="geometricPrecision"/>
+
+  <!-- Left Face (Lit Midtone Spruce & Crimson Pixel Clusters) -->
+  <polygon points="20,38 64,60 64,110 20,88" fill="#875B3D" shape-rendering="geometricPrecision"/>
+  <polygon points="20,38 64,60 64,71 20,49" fill="#A2734E" shape-rendering="geometricPrecision"/>
+  <polygon points="20,49 64,71 64,75 20,53" fill="#3E271E" shape-rendering="geometricPrecision"/>
+  <polygon points="30,62 42,68 42,88 30,82" fill="#C93B42" shape-rendering="geometricPrecision"/>
+  <polygon points="30,62 42,68 42,74 30,68" fill="#E66353" shape-rendering="geometricPrecision"/>
+  <polygon points="46,70 56,75 56,95 46,90" fill="#338085" shape-rendering="geometricPrecision"/>
+
+  <!-- Right Face (Cool Hue-Shifted Shadow Face) -->
+  <polygon points="64,60 108,38 108,88 64,110" fill="#543626" shape-rendering="geometricPrecision"/>
+  <polygon points="64,60 108,38 108,49 64,71" fill="#6E4831" shape-rendering="geometricPrecision"/>
+  <polygon points="64,71 108,49 108,53 64,75" fill="#2A1B17" shape-rendering="geometricPrecision"/>
+  <polygon points="74,73 98,61 98,85 74,97" fill="#C9B3A1" shape-rendering="geometricPrecision"/>
+  <polygon points="78,79 94,71 94,77 78,85" fill="#9E2839" shape-rendering="geometricPrecision"/>
+
+  <!-- Outer Crisp Contrast Outline (Reads cleanly on both Dark and Light UI themes) -->
+  <polygon points="64,16 108,38 108,88 64,110 20,88 20,38" fill="none" stroke="#252A3A" stroke-width="4" stroke-linejoin="round" shape-rendering="geometricPrecision"/>
+</svg>
