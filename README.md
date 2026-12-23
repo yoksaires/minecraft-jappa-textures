@@ -43,9 +43,11 @@ minecraft-jappa-textures/
         ├── scripts/
         │   ├── pixel_forge.py          # Compiles JSON token matrices -> 16x16/32x32 PNGs + Jappa style linter
         │   ├── quantize_ai_texture.py  # Snaps high-res AI concepts -> true 16x16/32x32 RGBA PNGs + seam check
-        │   └── render_preview.py       # Renders 3x3 tiling wall, isometric 3D block & beveled MC inventory slots
+        │   ├── render_preview.py       # Renders 3x3 tiling wall, isometric 3D block & beveled MC inventory slots
+        │   └── gui_forge.py            # Declarative 256x256 mod container GUI atlas, mockup & Java UV generator
         └── examples/
-            └── sewing_station_spec.json
+            ├── sewing_station_spec.json
+            └── cryo_alloy_synthesizer_gui.json
 ```
 
 ### Requirements for Helper Scripts
@@ -108,6 +110,11 @@ python skills/minecraft-jappa-textures/scripts/quantize_ai_texture.py \
   --input raw_ai_concept.png \
   --output ./demo_out/block/custom_block.png \
   --mode block --size 16 --colors 10 --offset-check ./demo_out/seam_check.png
+
+# 4. Generate a 256x256 Minecraft mod container GUI atlas + active mockup + Java Slot/blit UV JSON:
+python skills/minecraft-jappa-textures/scripts/gui_forge.py \
+  --spec skills/minecraft-jappa-textures/examples/cryo_alloy_synthesizer_gui.json \
+  --out-dir ./demo_out/gui
 ```
 
 ---
