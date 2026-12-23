@@ -1,0 +1,5 @@
+{
+  "name": "minecraft-jappa-textures",
+  "description": "Generate authentic modern vanilla Minecraft (1.14+ Jappa style) 16x16 and 32x32 block and item textures via pixel-matrix forging, Jappa style linting, AI prompt construction, nearest-neighbor quantization, and 3D/3x3 QA previews.",
+  "version": "1.0.0"
+}
