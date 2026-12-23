@@ -1,0 +1,9 @@
+---
+description: Generate authentic modern vanilla Minecraft (1.14+ Jappa style) 16x16 and 32x32 block and item textures, prompts, and 3D/3x3 previews.
+globs:
+  - "**/assets/**/textures/**/*.png"
+  - "**/pack.mcmeta"
+alwaysApply: false
+---
+
+When creating, editing, critiquing, or prompting for Minecraft block or item textures in modern vanilla (1.14+ Jappa) style, read and follow the full skill instructions in `skills/minecraft-jappa-textures/SKILL.md` along with its `references/` and `scripts/` utilities.
