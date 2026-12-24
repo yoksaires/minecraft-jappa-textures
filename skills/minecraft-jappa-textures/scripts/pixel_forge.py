@@ -127,7 +127,7 @@ def lint_texture(img: Image.Image, entry: dict) -> list[str]:
     return warnings
 
 
-def compile_spec(spec_path: str, out_dir: str, flat: bool = False) -> int:
+def compile_spec(spec_path: str, out_dir: str, flat: bool = False, slice_size: int = 0) -> int:
     with open(spec_path, "r", encoding="utf-8") as f:
         spec = json.load(f)
 
@@ -146,17 +146,22 @@ def compile_spec(spec_path: str, out_dir: str, flat: bool = False) -> int:
         name = entry["name"]
         kind = entry.get("kind", "block")
         rows = entry["rows"]
-        size = len(rows)
-        if size not in (16, 32):
-            raise ValueError(f"Texture '{name}' has {size} rows; expected 16 or 32.")
+        height = len(rows)
+        if height == 0 or height % 16 != 0:
+            raise ValueError(f"Texture '{name}' has {height} rows; expected a positive multiple of 16 (16, 32, 48, 64, ...).")
 
-        img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+        first_tokens = rows[0].strip().split()
+        width = len(first_tokens)
+        if width == 0 or width % 16 != 0:
+            raise ValueError(f"Texture '{name}' has {width} cols; expected a positive multiple of 16 (16, 32, 48, 64, ...).")
+
+        img = Image.new("RGBA", (width, height), (0, 0, 0, 0))
         px = img.load()
         for y, row in enumerate(rows):
             tokens = row.strip().split()
-            if len(tokens) != size:
+            if len(tokens) != width:
                 raise ValueError(
-                    f"Texture '{name}' row {y} has {len(tokens)} tokens; expected {size}."
+                    f"Texture '{name}' row {y} has {len(tokens)} tokens; expected {width}."
                 )
             for x, tok in enumerate(tokens):
                 if tok not in palette:
@@ -171,16 +176,28 @@ def compile_spec(spec_path: str, out_dir: str, flat: bool = False) -> int:
         warnings = lint_texture(img, entry)
         total_warnings += len(warnings)
         status = "OK" if not warnings else f"{len(warnings)} style warning(s)"
-        print(f"[{kind.upper()}] {name}.png ({size}x{size}) -> {out_path} [{status}]")
+        print(f"[{kind.upper()}] {name}.png ({width}x{height}) -> {out_path} [{status}]")
         for w_msg in warnings:
             print(f"   ! {w_msg}")
+
+        # Optional multiblock auto-slicing into tile_size x tile_size sub-block PNGs
+        eff_slice = slice_size or int(entry.get("slice_size", 0))
+        if eff_slice > 0 and (width > eff_slice or height > eff_slice) and width % eff_slice == 0 and height % eff_slice == 0:
+            cols = width // eff_slice
+            row_tiles = height // eff_slice
+            for rt in range(row_tiles):
+                for ct in range(cols):
+                    tile = img.crop((ct * eff_slice, rt * eff_slice, (ct + 1) * eff_slice, (rt + 1) * eff_slice))
+                    tile_path = os.path.join(dest_folder, f"{name}_r{rt}_c{ct}.png")
+                    tile.save(tile_path)
+            print(f"   -> Sliced {width}x{height} multiblock into {row_tiles}x{cols} tiles ({eff_slice}x{eff_slice} each)")
 
     return 0
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Compile JSON pixel matrices into 16x16/32x32 Minecraft PNGs with Jappa style linting."
+        description="Compile JSON pixel matrices into 16x16 / 32x32 / WxH multiblock Minecraft PNGs with Jappa style linting."
     )
     parser.add_argument("--spec", required=True, help="Path to JSON texture specification file.")
     parser.add_argument("--out-dir", required=True, help="Output directory for generated PNGs.")
@@ -189,8 +206,14 @@ def main() -> None:
         action="store_true",
         help="Write all PNGs directly into --out-dir instead of block/ and item/ subfolders.",
     )
+    parser.add_argument(
+        "--slice",
+        type=int,
+        default=0,
+        help="Optional tile size (e.g. 16) to auto-slice multiblock textures (32x32, 48x48, 64x64) into individual sub-block PNGs.",
+    )
     args = parser.parse_args()
-    sys.exit(compile_spec(args.spec, args.out_dir, args.flat))
+    sys.exit(compile_spec(args.spec, args.out_dir, args.flat, args.slice))
 
 
 if __name__ == "__main__":

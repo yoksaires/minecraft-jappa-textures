@@ -20,18 +20,18 @@ def color_dist(c1: tuple[int, int, int], c2: tuple[int, int, int]) -> float:
     return math.sqrt(sum((a - b) ** 2 for a, b in zip(c1, c2)))
 
 
-def sample_grid_median(img: Image.Image, target_size: int) -> Image.Image:
+def sample_grid_median(img: Image.Image, target_w: int, target_h: int) -> Image.Image:
     rgba = img.convert("RGBA")
     w, h = rgba.size
-    out = Image.new("RGBA", (target_size, target_size), (0, 0, 0, 0))
+    out = Image.new("RGBA", (target_w, target_h), (0, 0, 0, 0))
     out_px = out.load()
     src_px = rgba.load()
 
-    cell_w = w / target_size
-    cell_h = h / target_size
+    cell_w = w / target_w
+    cell_h = h / target_h
 
-    for gy in range(target_size):
-        for gx in range(target_size):
+    for gy in range(target_h):
+        for gx in range(target_w):
             # Sample inner 50% of the cell to avoid blurry cell transitions
             x0 = int(round((gx + 0.25) * cell_w))
             x1 = max(x0 + 1, int(round((gx + 0.75) * cell_w)))
@@ -139,7 +139,18 @@ def main() -> None:
         default="block",
         help="'block' keeps full opaque tile; 'item' flood-strips outer solid background to RGBA.",
     )
-    parser.add_argument("--size", type=int, choices=[16, 32], default=16, help="Target pixel grid size.")
+    parser.add_argument(
+        "--size",
+        type=int,
+        default=16,
+        help="Target width in pixels (any multiple of 16: 16, 32, 48 for 3x3 multiblock, 64 for 4x4, etc.).",
+    )
+    parser.add_argument(
+        "--height",
+        type=int,
+        default=None,
+        help="Optional target height in pixels for rectangular multiblocks (defaults to --size).",
+    )
     parser.add_argument("--colors", type=int, default=10, help="Target quantized color count (default: 10).")
     parser.add_argument(
         "--bg-tolerance",
@@ -154,15 +165,20 @@ def main() -> None:
     )
     args = parser.parse_args()
 
+    target_w = args.size
+    target_h = args.height if args.height is not None else args.size
+    if target_w <= 0 or target_h <= 0 or target_w % 16 != 0 or target_h % 16 != 0:
+        raise SystemExit(f"Error: target dimensions {target_w}x{target_h} must be positive multiples of 16.")
+
     src = Image.open(args.input)
-    sampled = sample_grid_median(src, args.size)
+    sampled = sample_grid_median(src, target_w, target_h)
     if args.mode == "item":
         sampled = strip_item_background(sampled, args.bg_tolerance)
     final_img = quantize_rgba(sampled, args.colors)
 
     os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)
     final_img.save(args.output)
-    print(f"Saved quantized {args.size}x{args.size} {args.mode} texture -> {args.output}")
+    print(f"Saved quantized {target_w}x{target_h} {args.mode} texture -> {args.output}")
 
     if args.offset_check:
         os.makedirs(os.path.dirname(os.path.abspath(args.offset_check)), exist_ok=True)
