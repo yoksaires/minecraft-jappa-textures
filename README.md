@@ -87,7 +87,8 @@ minecraft-jappa-textures/
         │   ├── pixel_forge.py          # Compiles JSON token matrices -> 16x16/32x32 PNGs + Jappa style linter
         │   ├── quantize_ai_texture.py  # Snaps high-res AI concepts -> true 16x16/32x32 RGBA PNGs + seam check
         │   ├── render_preview.py       # Renders true 30° 3D isometric blocks, 3x3 walls & beveled MC inventory slots
-        │   └── gui_forge.py            # Declarative 256x256 mod container GUI atlas, mockup & Java UV generator
+        │   ├── gui_forge.py            # Declarative 256x256 mod container GUI atlas, mockup & Java UV generator
+        │   └── verify_textures.py      # Standalone PNG auditor (size, RGBA, palette, noise & tiling seams)
         └── examples/
             ├── sewing_station_spec.json
             └── cryo_alloy_synthesizer_gui.json
@@ -156,6 +157,9 @@ python skills/minecraft-jappa-textures/scripts/quantize_ai_texture.py \
 python skills/minecraft-jappa-textures/scripts/gui_forge.py \
   --spec skills/minecraft-jappa-textures/examples/cryo_alloy_synthesizer_gui.json \
   --out-dir ./demo_out/gui
+
+# 5. Audit any existing folder of Minecraft PNGs (native 16x16, RGBA, palette, tiling):
+python skills/minecraft-jappa-textures/scripts/verify_textures.py --path ./demo_out --size 16
 ```
 
 ---
